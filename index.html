@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c0583a">
+<meta name="theme-color" content="#fafaf5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,17 +11,29 @@
 <title>Family Recipes</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  // Use the saved Appearance choice right away, so the screen doesn't flash the wrong colors
+  (function () { try { var t = JSON.parse(localStorage.getItem("theme") || '"system"'); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
 <style>
+  /* Herb Garden colors — light */
   :root {
-    --bg: #fbf7f1; --card: #ffffff; --ink: #2b2420; --muted: #7a6d64; --line: #eadfd3;
-    --accent: #c0583a; --accent-ink: #ffffff; --soft: #f6e7dc; --done: #9a8f86; --ok: #3d7a4f;
-    --radius: 14px; --shadow: 0 1px 3px rgba(60,40,20,.08);
+    color-scheme: light;
+    --bg: #fafaf5; --card: #ffffff; --ink: #1f2a22; --muted: #6b7a6e; --line: #dde6da;
+    --accent: #3f7d4e; --accent-ink: #ffffff; --soft: #e6efe3; --done: #98a39a; --ok: #2e8b57;
+    --radius: 14px; --shadow: 0 1px 3px rgba(30,60,40,.08);
+  }
+  /* Herb Garden colors — dark (chosen in the app, or when the phone is in dark mode and the app is set to Phone) */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141a16; --card: #1e2620; --ink: #e8efe9; --muted: #9db0a2; --line: #2e3a31;
+    --accent: #7fd19a; --accent-ink: #0f1a13; --soft: #243328; --done: #6e7d72; --ok: #7fd19a; --shadow: none;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1d1916; --card: #28221e; --ink: #f2ebe4; --muted: #b0a398; --line: #3a322c;
-      --accent: #e07a5a; --accent-ink: #1d1916; --soft: #3a2b24; --done: #7d736b; --ok: #7cc18f;
-      --shadow: none;
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141a16; --card: #1e2620; --ink: #e8efe9; --muted: #9db0a2; --line: #2e3a31;
+      --accent: #7fd19a; --accent-ink: #0f1a13; --soft: #243328; --done: #6e7d72; --ok: #7fd19a; --shadow: none;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -113,6 +125,10 @@
   .thumb button { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%; border: 0;
     background: var(--ink); color: var(--bg); font-size: 16px; line-height: 1; cursor: pointer; }
   .field:has(> .thumbs) { margin-bottom: 20px; }
+  .appearance { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg { display: inline-flex; background: var(--soft); border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .notes { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
@@ -131,8 +147,8 @@
 <div class="offline">Offline — showing recipes saved on this phone</div>
 <div id="app"><div class="center"><div class="logo">🍲</div><p style="text-align:center">Loading…</p></div></div>
 
-<script src="app.js?v=4" defer></script>
-<script src="photos.js?v=4" defer></script>
-<script src="app2.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
+<script src="photos.js?v=5" defer></script>
+<script src="app2.js?v=5" defer></script>
 </body>
 </html>
