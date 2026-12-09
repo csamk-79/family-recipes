@@ -153,6 +153,7 @@ window.addEventListener("hashchange", route);
 function route() {
   const parts = (location.hash.slice(1) || "/").split("/").filter(Boolean);
   const next = !state.session ? "login" : !state.me ? "name"
+    : parts[0] === "settings" ? "settings"
     : parts[0] === "new" ? "edit"
     : parts[0] === "r" && parts[2] === "edit" ? "edit"
     : parts[0] === "r" ? "cook" : "list";
@@ -161,6 +162,7 @@ function route() {
   if (next === "login") return renderLogin();
   if (next === "name") return renderName();
   if (next === "list") return renderList();
+  if (next === "settings") return renderSettings();
   if (parts[0] === "new") return renderEdit(null);
   const r = findRecipe(parts[1]);
   if (!r) { app.innerHTML = `<div class="wrap center"><p class="empty">That recipe isn't here anymore.</p><a class="btn" href="#/">Back to recipes</a></div>`; state.view = "missing"; return; }
@@ -215,26 +217,101 @@ function renderName() {
 function renderList() {
   state.view = "list"; state.currentId = null;
   app.innerHTML = `
-    <header class="top"><h1>🍲 Family Recipes</h1><button class="iconbtn" id="reload" aria-label="Refresh">↻</button></header>
+    <header class="top"><h1>🍲 Family Recipes</h1><button class="iconbtn" id="reload" aria-label="Refresh">↻</button><a class="iconbtn" href="#/settings" aria-label="Settings" style="text-decoration:none">⚙️</a></header>
     <div class="wrap">
       <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(state.search)}">
       <div id="items"></div>
-      <div class="foot">
-        <div class="appearance">Appearance <div class="seg" id="theme">${[["system", "📱 Phone"], ["light", "☀️ Light"], ["dark", "🌙 Dark"]].map(([t, label]) =>
-          `<button data-t="${t}" class="${store.get("theme", "system") === t ? "on" : ""}">${label}</button>`).join("")}</div></div>
-        Signed in as <b>${esc(state.me?.display_name)}</b><br>
-        <button id="rename">Change my name</button> · <button id="out">Sign out</button></div>
     </div>
     <a class="btn fab" href="#/new">＋ Add recipe</a>`;
   fillList();
   $("#q").addEventListener("input", (e) => { state.search = e.target.value; fillList(); });
   $("#reload").addEventListener("click", async () => { await refresh(); toast(navigator.onLine ? "Up to date" : "You're offline"); });
+}
+
+/* ----- Settings ----- */
+function renderSettings() {
+  state.view = "settings"; state.currentId = null;
+  const email = state.session?.user?.email || "";
+  const themes = [["system", "📱 Phone"], ["light", "☀️ Light"], ["dark", "🌙 Dark"]];
+  app.innerHTML = `
+    <header class="top"><button class="iconbtn" id="back">‹ Back</button><h1 style="text-align:center">Settings</h1><span style="width:60px"></span></header>
+    <div class="wrap">
+      <section class="card set">
+        <h2 class="sec">Appearance</h2>
+        <div class="seg" id="theme">${themes.map(([t, label]) => `<button type="button" data-t="${t}" class="${store.get("theme", "system") === t ? "on" : ""}">${label}</button>`).join("")}</div>
+        <p class="hint">“Phone” follows your phone's light or dark setting. This only changes the app on this phone.</p>
+      </section>
+
+      <section class="card set">
+        <h2 class="sec">Your name</h2>
+        <form id="nameF">
+          <label class="field"><span>The name the family sees on recipes you add</span><input name="n" value="${esc(state.me?.display_name || "")}" maxlength="30" required></label>
+          <button class="btn full">Save name</button>
+          <p class="status" id="nameMsg"></p>
+        </form>
+      </section>
+
+      <section class="card set">
+        <h2 class="sec">Change password</h2>
+        <form id="pwF">
+          <input type="email" name="username" autocomplete="username" value="${esc(email)}" hidden>
+          <label class="field"><span>Current password</span><input name="cur" type="password" autocomplete="current-password" required></label>
+          <label class="field"><span>New password</span><input name="pw" type="password" autocomplete="new-password" required></label>
+          <label class="field"><span>New password again</span><input name="pw2" type="password" autocomplete="new-password" required></label>
+          <label class="toggle" style="margin:0 0 14px"><input type="checkbox" id="showPw"> Show passwords</label>
+          <button class="btn full">Change password</button>
+          <p class="status" id="pwMsg"></p>
+        </form>
+      </section>
+
+      <section class="card set">
+        <p class="meta">Signed in as <b>${esc(state.me?.display_name)}</b>${email ? ` (${esc(email)})` : ""}</p>
+        <button type="button" class="btn danger full" id="out">Sign out</button>
+      </section>
+    </div>`;
+
+  $("#back").addEventListener("click", () => (history.length > 1 ? history.back() : go("#/", true)));
   $("#theme").addEventListener("click", (e) => {
     const b = e.target.closest("[data-t]"); if (!b) return;
     setTheme(b.dataset.t);
     $("#theme").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
   });
-  $("#rename").addEventListener("click", renderName);
+
+  $("#nameF").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("#nameMsg"), n = e.target.n.value.trim(); if (!n) return;
+    const { data, error } = await sb.from("profiles").upsert({ id: state.session.user.id, display_name: n }).select().single();
+    if (error) { msg.className = "status err"; msg.textContent = "Couldn't save your name. Check your connection and try again."; return; }
+    state.me = data; state.names[data.id] = data.display_name; saveCache();
+    msg.className = "status good"; msg.textContent = "Saved!";
+  });
+
+  $("#showPw").addEventListener("change", (e) => {
+    $("#pwF").querySelectorAll("input[name=cur], input[name=pw], input[name=pw2]").forEach((i) => (i.type = e.target.checked ? "text" : "password"));
+  });
+  $("#pwF").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, msg = $("#pwMsg"), btn = f.querySelector("button");
+    const bad = (t) => { msg.className = "status err"; msg.textContent = t; };
+    const cur = f.cur.value, pw = f.pw.value, pw2 = f.pw2.value;
+    if (pw.length < 6) return bad("The new password needs at least 6 characters.");
+    if (pw !== pw2) return bad("The two new passwords don't match.");
+    if (pw === cur) return bad("The new password needs to be different from the current one.");
+    if (!navigator.onLine) return bad("You're offline. Connect to change your password.");
+    btn.disabled = true; msg.className = "status"; msg.textContent = "Changing…";
+    try {
+      // Make sure it's really you before changing it
+      const check = await sb.auth.signInWithPassword({ email, password: cur });
+      if (check.error) return bad("Your current password isn't right.");
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) return bad(/different/i.test(error.message) ? "The new password needs to be different from the current one."
+        : /weak|short|characters/i.test(error.message) ? "That password is too weak. Try a longer one." : "Couldn't change your password. Try again.");
+      f.reset();
+      msg.className = "status good"; msg.textContent = "Password changed! Use the new one next time you sign in.";
+    } catch { bad("Couldn't change your password. Check your connection and try again."); }
+    finally { btn.disabled = false; }
+  });
+
   $("#out").addEventListener("click", async () => {
     if (!(await ask("Sign out of Family Recipes on this phone?", "Sign out"))) return;
     await sb.auth.signOut();
