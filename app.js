@@ -54,13 +54,28 @@ const listToLines = (arr) => (arr || []).join("\n");
   try {
     const c = document.createElement("canvas"); c.width = c.height = 180;
     const x = c.getContext("2d");
-    x.fillStyle = "#c0583a"; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = "#3f7d4e"; x.fillRect(0, 0, 180, 180);
     x.font = '112px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
     x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🍲", 90, 100);
     const l = document.createElement("link"); l.rel = "apple-touch-icon"; l.href = c.toDataURL("image/png");
     document.head.append(l);
   } catch {}
 })();
+
+// Appearance: "system" follows the phone's setting; "light" or "dark" always uses that one
+function setTheme(t) {
+  store.set("theme", t);
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+  updateBarColor();
+}
+function updateBarColor() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m && bg) m.content = bg;
+}
+updateBarColor();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", updateBarColor);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
@@ -204,13 +219,21 @@ function renderList() {
     <div class="wrap">
       <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(state.search)}">
       <div id="items"></div>
-      <div class="foot">Signed in as <b>${esc(state.me?.display_name)}</b><br>
+      <div class="foot">
+        <div class="appearance">Appearance <div class="seg" id="theme">${[["system", "📱 Phone"], ["light", "☀️ Light"], ["dark", "🌙 Dark"]].map(([t, label]) =>
+          `<button data-t="${t}" class="${store.get("theme", "system") === t ? "on" : ""}">${label}</button>`).join("")}</div></div>
+        Signed in as <b>${esc(state.me?.display_name)}</b><br>
         <button id="rename">Change my name</button> · <button id="out">Sign out</button></div>
     </div>
     <a class="btn fab" href="#/new">＋ Add recipe</a>`;
   fillList();
   $("#q").addEventListener("input", (e) => { state.search = e.target.value; fillList(); });
   $("#reload").addEventListener("click", async () => { await refresh(); toast(navigator.onLine ? "Up to date" : "You're offline"); });
+  $("#theme").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    setTheme(b.dataset.t);
+    $("#theme").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  });
   $("#rename").addEventListener("click", renderName);
   $("#out").addEventListener("click", async () => {
     if (!(await ask("Sign out of Family Recipes on this phone?", "Sign out"))) return;
