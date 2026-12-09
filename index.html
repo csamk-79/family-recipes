@@ -102,6 +102,17 @@
   .scaler input { width: 52px; padding: 4px 6px; text-align: center; font-weight: 700; border-radius: 8px; }
   b.qty { color: var(--accent); }
   .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+  .gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 12px; }
+  .gallery a { flex: 0 0 100%; scroll-snap-align: start; }
+  .gallery img { width: 100%; height: 240px; object-fit: cover; border-radius: var(--radius); display: block; background: var(--soft); }
+  .card-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; margin-bottom: 10px; background: var(--soft); min-height: 120px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .thumb { position: relative; width: 88px; height: 88px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: var(--soft); }
+  .thumb button { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%; border: 0;
+    background: var(--ink); color: var(--bg); font-size: 16px; line-height: 1; cursor: pointer; }
+  .field:has(> .thumbs) { margin-bottom: 20px; }
   .notes { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
@@ -120,7 +131,8 @@
 <div class="offline">Offline — showing recipes saved on this phone</div>
 <div id="app"><div class="center"><div class="logo">🍲</div><p style="text-align:center">Loading…</p></div></div>
 
-<script src="app.js?v=3" defer></script>
-<script src="app2.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
+<script src="photos.js?v=4" defer></script>
+<script src="app2.js?v=4" defer></script>
 </body>
 </html>
