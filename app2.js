@@ -21,11 +21,15 @@ function renderCook(r) {
   const base = firstNumber(r.servings);
   const one = base || 1;
   let want = store.get("scale:" + r.id) || one;
+  const dish = listOf(r.photos), cards = listOf(r.card_photos);
+  const cardsOnly = cards.length && !ings.length && !total; // a recipe that's just a picture of the card
+  const cardHtml = cards.length ? `<h2 class="sec">📜 Original recipe card</h2>${cards.map((p) => `<a data-full target="_blank" rel="noopener"><img class="card-img" data-path="${esc(p)}" alt="Recipe card"></a>`).join("")}<p class="hint">Tap a card to open it full size and zoom in.</p>` : "";
 
   app.innerHTML = `
     <header class="top"><button class="iconbtn" id="back">‹ Back</button><h1></h1><a class="iconbtn" href="#/r/${r.id}/edit">Edit</a></header>
     <div class="wrap">
-      ${img ? `<img class="hero" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      ${dish.length ? `<div class="gallery">${dish.map((p) => `<a data-full target="_blank" rel="noopener"><img data-path="${esc(p)}" alt="Finished dish"></a>`).join("")}</div>${dish.length > 1 ? `<p class="hint" style="margin:-6px 0 10px">Swipe to see all ${dish.length} photos →</p>` : ""}`
+        : img ? `<img class="hero" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
       <h1 style="margin:0 0 4px;font-size:26px">${esc(r.title)}</h1>
       <p class="meta">Added by ${esc(nameOf(r.created_by))}</p>
       <div class="chips">
@@ -35,10 +39,11 @@ function renderCook(r) {
       <p class="meta" id="sNote"></p>
       ${src ? `<a class="btn ghost full" href="${esc(src)}" target="_blank" rel="noopener">Open original website ↗</a>` : ""}
 
+      ${cardsOnly ? cardHtml : ""}
       ${ings.length ? `<h2 class="sec">Ingredients</h2><div id="ings"></div>` : ""}
 
-      <h2 class="sec">Steps</h2>
-      ${total ? `<div class="progress"><span id="pc">${doneCount} of ${total} done</span><div class="bar"><i id="pb" style="width:${(doneCount / total) * 100}%"></i></div></div>` : `<p class="meta">No steps yet — tap Edit to add them.</p>`}
+      ${cardsOnly ? "" : `<h2 class="sec">Steps</h2>`}
+      ${total ? `<div class="progress"><span id="pc">${doneCount} of ${total} done</span><div class="bar"><i id="pb" style="width:${(doneCount / total) * 100}%"></i></div></div>` : `${cardsOnly ? "" : `<p class="meta">No steps yet — tap Edit to add them.</p>`}`}
       <div id="steps">${steps.map((s, i) => isHeading(s)
         ? `<h3 class="sub">${esc(headingText(s))}</h3>`
         : `<button class="step ${checks.has(i) ? "done" : ""}" data-i="${i}"><span class="num">${checks.has(i) ? "✓" : ++n}</span><span class="txt">${esc(s)}</span></button>`).join("")}</div>
@@ -46,6 +51,7 @@ function renderCook(r) {
       ${total ? `<button class="btn ghost full" id="reset" style="margin-top:6px">Start over (uncheck all)</button>` : ""}
 
       ${r.notes ? `<h2 class="sec">Notes</h2><div class="notes">${linkify(r.notes)}</div>` : ""}
+      ${cardsOnly ? "" : cardHtml}
 
       <label class="toggle"><input type="checkbox" id="awake" ${awake ? "checked" : ""}> Keep screen on while cooking</label>
     </div>`;
@@ -92,6 +98,7 @@ function renderCook(r) {
     $("#sVal").addEventListener("focus", (e) => e.target.select());
   }
   showIngredients();
+  showPhotos(app);
   $("#awake").addEventListener("change", (e) => { store.set("keepAwake", e.target.checked); keepAwake(e.target.checked); });
   keepAwake(awake);
 }
@@ -162,7 +169,9 @@ function renderEdit(r) {
   const base = {
     title: r?.title || "", source_url: r?.source_url || "", servings: r?.servings || "", total_time: r?.total_time || "",
     ingredients: listToLines(r?.ingredients), steps: listToLines(r?.steps), notes: r?.notes || "", image_url: r?.image_url || "",
+    photos: JSON.stringify(listOf(r?.photos)), card_photos: JSON.stringify(listOf(r?.card_photos)),
   };
+  const added = []; // pictures uploaded while this form is open
 
   app.innerHTML = `
     <header class="top"><button class="iconbtn" id="cancel">Cancel</button><h1 style="text-align:center">${r ? "Edit recipe" : "New recipe"}</h1><button class="iconbtn" id="save2">Save</button></header>
@@ -174,6 +183,8 @@ function renderEdit(r) {
         <div class="row"><input name="source_url" type="url" inputmode="url" placeholder="https://…" style="flex:3"><button type="button" class="btn" id="imp" style="flex:1">Import</button></div>
         <div class="status" id="impStatus"></div>
       </div>
+
+      ${pickerHtml("card_photos", "📜 Original recipe card", "Have a handwritten card? Take a picture to keep the original — you can type it in below too, or not.")}
 
       <label class="field"><span>Title</span><input name="title" required maxlength="140" placeholder="e.g. Grandma's Apple Pie"></label>
       <div class="row">
@@ -188,6 +199,7 @@ function renderEdit(r) {
         <p class="hint">One step per line — press Enter between steps. Each line becomes a step you can check off. Tip: start a line with # to make a heading, like <b># Sauce</b>.</p></label>
       <label class="field"><span>Notes <span style="font-weight:400;color:var(--muted)">(optional)</span></span>
         <textarea name="notes" rows="3" style="min-height:90px" placeholder="Family tips, substitutions…"></textarea></label>
+      ${pickerHtml("photos", "📷 Photos of the finished dish", "Show everyone how it turned out.")}
       <input type="hidden" name="image_url">
       <button class="btn full" id="save">Save recipe</button>
       ${r ? `<button type="button" class="btn danger full" id="del" style="margin-top:28px">Delete recipe</button>` : ""}
@@ -198,12 +210,13 @@ function renderEdit(r) {
   const read = () => Object.fromEntries(Object.keys(base).map((k) => [k, f[k].value]));
   const dirty = () => JSON.stringify(read()) !== JSON.stringify(base);
   fill(base);
+  const redraw = [photoPicker(f, "card_photos", "card", added), photoPicker(f, "photos", "dish", added)];
 
   // Unsaved draft from before (app closed, offline, etc.)
   const draft = store.get(draftKey);
   if (draft && JSON.stringify(draft.values) !== JSON.stringify(base)) {
     ask("You have unsaved changes from before. Bring them back?", "Restore", "Discard").then((yes) => {
-      if (yes) fill(draft.values); else store.del(draftKey);
+      if (yes) { fill(draft.values); redraw.forEach((d) => d()); } else store.del(draftKey);
     });
   }
   let t;
@@ -218,6 +231,7 @@ function renderEdit(r) {
   $("#cancel").addEventListener("click", async () => {
     if (dirty() && !(await ask("Throw away your changes?", "Discard", "Keep editing"))) return;
     store.del(draftKey);
+    removePhotos(added); // pictures added but never saved
     history.length > 1 ? history.back() : go(r ? `#/r/${r.id}` : "#/", true);
   });
   $("#save2").addEventListener("click", () => f.requestSubmit());
@@ -235,6 +249,8 @@ function renderEdit(r) {
       steps: linesToList(v.steps, "steps"),
       notes: v.notes.trim() || null,
       image_url: safeUrl(v.image_url) || null,
+      photos: listOf(v.photos),
+      card_photos: listOf(v.card_photos),
     };
     store.set(draftKey, { values: v });
     const btns = [$("#save"), $("#save2")]; btns.forEach((b) => (b.disabled = true));
@@ -259,6 +275,8 @@ function renderEdit(r) {
         saved = res.data;
       }
       store.del(draftKey);
+      const kept = new Set([...row.photos, ...row.card_photos]);
+      removePhotos([...listOf(base.photos), ...listOf(base.card_photos), ...added].filter((p) => !kept.has(p)));
       upsertLocal(saved); saveCache();
       toast("Saved — everyone can see it now");
       go(`#/r/${saved.id}`, true);
@@ -273,6 +291,7 @@ function renderEdit(r) {
     const { error } = await sb.from("recipes").delete().eq("id", r.id);
     if (error) { toast("Couldn't delete. Check your connection."); return; }
     state.recipes = state.recipes.filter((x) => x.id !== r.id); saveCache();
+    removePhotos([...listOf(r.photos), ...listOf(r.card_photos), ...added]);
     store.del(draftKey); store.del("checks:" + r.id);
     toast("Recipe deleted");
     go("#/", true);
