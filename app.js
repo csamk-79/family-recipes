@@ -1,4 +1,4 @@
-// Family Recipes — part 1 of 2 (app2.js is part 2)
+// Family Recipes — core: helpers, data, live updates, switching pages (loads first)
 
 // ======= PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API Keys) =======
 const SUPABASE_URL = "https://umlhppbviurxugvkvnsb.supabase.co";
@@ -79,8 +79,18 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", updateBa
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+/* ---------------- categories ---------------- */
+const CATEGORIES = [["Breakfast", "🍳"], ["Lunch", "🥪"], ["Dinner", "🍽"], ["Appetizers", "🧀"], ["Soups", "🍲"], ["Salads", "🥗"],
+  ["Sides", "🥔"], ["Breads", "🍞"], ["Desserts", "🍰"], ["Drinks", "🥤"], ["Snacks", "🍿"], ["Holidays", "🎄"]];
+const catIcon = (c) => (CATEGORIES.find(([n]) => n === c) || [, "🏷"])[1];
+
 /* ---------------- state ---------------- */
-const state = { session: null, me: null, names: {}, recipes: [], view: null, currentId: null, search: "", channel: null };
+const state = { session: null, me: null, names: {}, recipes: [], cooks: [], favs: [], view: null, currentId: null,
+  search: "", searchBy: "all", cat: "", channel: null };
+const favsFor = (rid) => state.favs.filter((f) => f.recipe_id === rid);
+const cooksFor = (rid) => state.cooks.filter((c) => c.recipe_id === rid);
+const myId = () => state.session?.user?.id;
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 let sb = null;
 
 function sortRecipes() { state.recipes.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" })); }
@@ -90,22 +100,27 @@ function upsertLocal(row) {
   if (i >= 0) state.recipes[i] = row; else state.recipes.push(row);
   sortRecipes();
 }
-function saveCache() { store.set("cache", { uid: state.session?.user?.id, me: state.me, names: state.names, recipes: state.recipes }); }
+function saveCache() { store.set("cache", { uid: myId(), me: state.me, names: state.names, recipes: state.recipes, cooks: state.cooks, favs: state.favs }); }
 function loadCache() {
   const c = store.get("cache");
-  if (c && c.uid === state.session?.user?.id) { state.me = c.me; state.names = c.names || {}; state.recipes = c.recipes || []; return true; }
+  if (c && c.uid === myId()) {
+    state.me = c.me; state.names = c.names || {}; state.recipes = c.recipes || []; state.cooks = c.cooks || []; state.favs = c.favs || [];
+    return true;
+  }
   return false;
 }
 const nameOf = (uid) => state.names[uid] || "Someone";
 
 /* ---------------- data ---------------- */
 async function loadAll() {
-  const [p, r] = await Promise.all([
+  const [p, r, c, f] = await Promise.all([
     sb.from("profiles").select("id, display_name"),
     sb.from("recipes").select("*"),
+    sb.from("cooks").select("id, recipe_id, user_id, made_on"),
+    sb.from("favorites").select("recipe_id, user_id"),
   ]);
-  if (p.error) throw p.error;
-  if (r.error) throw r.error;
+  for (const x of [p, r, c, f]) if (x.error) throw x.error;
+  state.cooks = c.data; state.favs = f.data;
   state.names = Object.fromEntries(p.data.map((x) => [x.id, x.display_name]));
   state.me = p.data.find((x) => x.id === state.session.user.id) || null;
   state.recipes = r.data;
@@ -122,6 +137,20 @@ function subscribe() {
       saveCache();
       dataChanged(payload.new?.id || payload.old?.id, payload.eventType);
     })
+    .on("postgres_changes", { event: "*", schema: "public", table: "cooks" }, (payload) => {
+      if (payload.eventType === "DELETE") state.cooks = state.cooks.filter((x) => x.id !== payload.old.id);
+      else if (!state.cooks.some((x) => x.id === payload.new.id)) state.cooks.push(payload.new);
+      saveCache();
+      dataChanged(payload.new?.recipe_id || state.currentId, "SOCIAL");
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "favorites" }, (payload) => {
+      const row = payload.eventType === "DELETE" ? payload.old : payload.new;
+      const same = (x) => x.recipe_id === row.recipe_id && x.user_id === row.user_id;
+      if (payload.eventType === "DELETE") state.favs = state.favs.filter((x) => !same(x));
+      else if (!state.favs.some(same)) state.favs.push(row);
+      saveCache();
+      dataChanged(row.recipe_id, "SOCIAL");
+    })
     .subscribe();
 }
 
@@ -137,7 +166,7 @@ function dataChanged(id, kind) {
     const r = findRecipe(state.currentId);
     if (!r) { toast("This recipe was deleted."); go("#/", true); }
     else { const y = scrollY; renderCook(r); scrollTo(0, y); }
-  } else if (state.view === "edit" && id && id === state.currentId && kind !== "INSERT") {
+  } else if (state.view === "edit" && id && id === state.currentId && kind !== "INSERT" && kind !== "SOCIAL") {
     const b = $("#changedBanner");
     if (b) b.hidden = false;
   }
