@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#c0583a"/>
-  <path d="M196 196c-20-24 20-44 0-70M256 186c-20-28 20-50 0-82M316 196c-20-24 20-44 0-70" fill="none" stroke="#fff7ee" stroke-width="20" stroke-linecap="round"/>
-  <path d="M222 238a34 34 0 0 1 68 0z" fill="#fff7ee"/>
-  <rect x="112" y="238" width="288" height="22" rx="11" fill="#fff7ee"/>
-  <path d="M134 274h244v62c0 50-40 90-90 90h-64c-50 0-90-40-90-90z" fill="#fff7ee"/>
-  <rect x="84" y="290" width="62" height="22" rx="11" fill="#fff7ee"/>
-  <rect x="366" y="290" width="62" height="22" rx="11" fill="#fff7ee"/>
+  <rect width="512" height="512" rx="112" fill="#3f7d4e"/>
+  <path d="M196 196c-20-24 20-44 0-70M256 186c-20-28 20-50 0-82M316 196c-20-24 20-44 0-70" fill="none" stroke="#fafaf5" stroke-width="20" stroke-linecap="round"/>
+  <path d="M222 238a34 34 0 0 1 68 0z" fill="#fafaf5"/>
+  <rect x="112" y="238" width="288" height="22" rx="11" fill="#fafaf5"/>
+  <path d="M134 274h244v62c0 50-40 90-90 90h-64c-50 0-90-40-90-90z" fill="#fafaf5"/>
+  <rect x="84" y="290" width="62" height="22" rx="11" fill="#fafaf5"/>
+  <rect x="366" y="290" width="62" height="22" rx="11" fill="#fafaf5"/>
 </svg>
