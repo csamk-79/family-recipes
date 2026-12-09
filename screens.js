@@ -1,4 +1,4 @@
-// Family Recipes — screens: sign in, recipe list, settings (loads after app.js)
+// Family Recipes — screens: sign in, your name, settings
 
 /* ---------------- screens ---------------- */
 function renderLogin() {
@@ -43,19 +43,6 @@ function renderName() {
     state.me = data; state.names[data.id] = data.display_name; saveCache();
     go("#/", true);
   });
-}
-
-function renderList() {
-  state.view = "list"; state.currentId = null;
-  app.innerHTML = `
-    <header class="top"><h1>🍲 Family Recipes</h1><a class="iconbtn" href="#/settings" aria-label="Settings" style="text-decoration:none">⚙️</a></header>
-    <div class="wrap">
-      <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(state.search)}">
-      <div id="items"></div>
-    </div>
-    <a class="btn fab" href="#/new">＋ Add recipe</a>`;
-  fillList();
-  $("#q").addEventListener("input", (e) => { state.search = e.target.value; fillList(); });
 }
 
 /* ----- Settings ----- */
@@ -157,17 +144,4 @@ function renderSettings() {
     if (!(await ask("Sign out of Family Recipes on this phone?", "Sign out"))) return;
     await sb.auth.signOut();
   });
-}
-
-function fillList() {
-  const box = $("#items"); if (!box) return;
-  const q = state.search.trim().toLowerCase();
-  const list = !q ? state.recipes : state.recipes.filter((r) =>
-    r.title.toLowerCase().includes(q) || (r.ingredients || []).some((i) => i.toLowerCase().includes(q)));
-  if (!state.recipes.length) { box.innerHTML = `<div class="empty">No recipes yet.<br>Tap <b>＋ Add recipe</b> to add the first one!</div>`; return; }
-  if (!list.length) { box.innerHTML = `<div class="empty">Nothing matches “${esc(state.search)}”.</div>`; return; }
-  box.innerHTML = list.map((r) => `<a class="card" href="#/r/${r.id}">
-      <div class="t">${esc(r.title)}</div>
-      <div class="m">Added by ${esc(nameOf(r.created_by))}${r.source_url ? " · 🔗 from a website" : ""}${r.total_time ? " · " + esc(r.total_time) : ""}</div>
-    </a>`).join("");
 }
