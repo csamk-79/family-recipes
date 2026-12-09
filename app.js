@@ -81,7 +81,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
 /* ---------------- categories ---------------- */
 const CATEGORIES = [["Breakfast", "🍳"], ["Lunch", "🥪"], ["Dinner", "🍽"], ["Appetizers", "🧀"], ["Soups", "🍲"], ["Salads", "🥗"],
-  ["Sides", "🥔"], ["Breads", "🍞"], ["Desserts", "🍰"], ["Drinks", "🥤"], ["Snacks", "🍿"], ["Holidays", "🎄"]];
+  ["Meat", "🥩"], ["Veggies", "🥦"], ["Sides", "🥔"], ["Breads", "🍞"], ["Desserts", "🍰"], ["Drinks", "🥤"], ["Snacks", "🍿"], ["Holidays", "🎄"]];
 const catIcon = (c) => (CATEGORIES.find(([n]) => n === c) || [, "🏷"])[1];
 
 /* ---------------- state ---------------- */
