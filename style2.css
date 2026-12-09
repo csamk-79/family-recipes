@@ -1,0 +1,90 @@
+/* Family Recipes — recipe page, photos, settings, filters, printing */
+  /* Cooking mode */
+  .hero { width: 100%; max-height: 240px; object-fit: cover; border-radius: var(--radius); margin-bottom: 12px; display: block; }
+  .meta { color: var(--muted); font-size: 15px; margin: 0 0 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { background: var(--soft); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+  h2.sec { font-size: 19px; margin: 26px 0 10px; }
+  h3.sub { font-size: 16px; margin: 16px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  ul.ing { margin: 0; padding-left: 22px; }
+  ul.ing li { margin: 6px 0; }
+  .progress { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; color: var(--muted); font-size: 14px; }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .2s; }
+  .step { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; font: inherit; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+    cursor: pointer; font-size: 18px; line-height: 1.5; }
+  .step .num { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .step.done { color: var(--done); background: transparent; }
+  .step.done .txt { text-decoration: line-through; }
+  .step.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .alldone { text-align: center; color: var(--ok); font-weight: 600; margin: 8px 0; }
+  .toggle { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); margin: 18px 0 0; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .scaler { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; }
+  .scaler button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink);
+    font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .scaler input { width: 52px; padding: 4px 6px; text-align: center; font-weight: 700; border-radius: 8px; }
+  b.qty { color: var(--accent); }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+  .gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 12px; }
+  .gallery a { flex: 0 0 100%; scroll-snap-align: start; }
+  .gallery img { width: 100%; height: 240px; object-fit: cover; border-radius: var(--radius); display: block; background: var(--soft); }
+  .card-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; margin-bottom: 10px; background: var(--soft); min-height: 120px; }
+  .field .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .thumb { position: relative; width: 88px; height: 88px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: var(--soft); }
+  .thumb button { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%; border: 0;
+    background: var(--ink); color: var(--bg); font-size: 16px; line-height: 1; cursor: pointer; }
+  .field:has(> .thumbs) { margin-bottom: 20px; }
+  .appearance { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg { display: inline-flex; background: var(--soft); border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .card.set { margin-bottom: 16px; padding: 16px; }
+  .card.set h2.sec { margin: 0 0 12px; }
+  .card.set .hint { margin-top: 10px; }
+  .searchrow { display: flex; gap: 8px; margin-bottom: 10px; }
+  .searchrow .search { margin: 0; flex: 1; min-width: 0; }
+  .searchrow select { flex: none; width: auto; max-width: 42%; font: inherit; font-size: 15px; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .filters.wrapchips { flex-wrap: wrap; overflow: visible; }
+  .filters button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .filters button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badges span { background: var(--soft); border-radius: 999px; padding: 2px 9px; font-size: 13px; color: var(--ink); }
+  .actions { display: flex; gap: 8px; margin: 0 0 10px; }
+  .actions .btn { flex: 1; min-height: 44px; padding: 8px 6px; font-size: 15px; }
+  .actions .btn.on { background: var(--accent); color: var(--accent-ink); }
+  .social { font-size: 15px; margin-bottom: 12px; }
+  .social p { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  @media print {
+    :root:root:root { --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #bbb; --accent: #000; --accent-ink: #fff; --soft: #eee; --done: #000; --ok: #000; }
+    body { padding: 0; font-size: 12pt; }
+    header.top, .no-print, .fab, .toast, .modal, .toggle, .scaler button, #sNote .linkbtn, .gallery + .hint, .card-img + .hint, a.btn { display: none !important; }
+    .gallery { display: block; } .gallery a:not(:first-child) { display: none; } .gallery img { height: 180px; }
+    .scaler input { border: 0; width: 3em; padding: 0; background: none; }
+    .step { border: 0; padding: 3px 0; margin: 0; font-size: 12pt; break-inside: avoid; }
+    .step .num { width: 22px; height: 22px; font-size: 10pt; border-width: 1px; background: none !important; color: #000 !important; }
+    .step.done { color: #000; } .step.done .txt { text-decoration: none; }
+    .progress, .alldone, #reset { display: none !important; }
+    .card-img { max-height: 9in; object-fit: contain; break-inside: avoid; }
+    a { color: #000; text-decoration: none; }
+  }
+  .notes { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal .box { background: var(--card); border-radius: 18px; padding: 20px; max-width: 420px; width: 100%; }
+  .modal p { margin: 0 0 18px; }
+  .toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 60; font-size: 15px;
+    max-width: 90vw; text-align: center; }
+  .offline { display: none; background: #8a6d1f; color: #fff; text-align: center; font-size: 14px; padding: 6px; }
+  body.is-offline .offline { display: block; }
+  .center { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
+  .logo { font-size: 56px; text-align: center; }
