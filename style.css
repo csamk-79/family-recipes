@@ -1,0 +1,69 @@
+/* Family Recipes — main look (colors, buttons, forms, lists) */
+  /* Herb Garden colors — light */
+  :root {
+    color-scheme: light;
+    --bg: #fafaf5; --card: #ffffff; --ink: #1f2a22; --muted: #6b7a6e; --line: #dde6da;
+    --accent: #3f7d4e; --accent-ink: #ffffff; --soft: #e6efe3; --done: #98a39a; --ok: #2e8b57;
+    --radius: 14px; --shadow: 0 1px 3px rgba(30,60,40,.08);
+  }
+  /* Herb Garden colors — dark (chosen in the app, or when the phone is in dark mode and the app is set to Phone) */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141a16; --card: #1e2620; --ink: #e8efe9; --muted: #9db0a2; --line: #2e3a31;
+    --accent: #7fd19a; --accent-ink: #0f1a13; --soft: #243328; --done: #6e7d72; --ok: #7fd19a; --shadow: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141a16; --card: #1e2620; --ink: #e8efe9; --muted: #9db0a2; --line: #2e3a31;
+      --accent: #7fd19a; --accent-ink: #0f1a13; --soft: #243328; --done: #6e7d72; --ok: #7fd19a; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 90px) env(safe-area-inset-left); }
+  a { color: var(--accent); }
+  #app { max-width: 720px; margin: 0 auto; }
+
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; align-items: center;
+    gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 20px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .iconbtn { background: none; border: 0; color: var(--accent); font-size: 17px; font-weight: 600; padding: 8px 6px; cursor: pointer; }
+  .wrap { padding: 16px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; padding: 12px 18px;
+    cursor: pointer; text-decoration: none; min-height: 48px; }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .btn.danger { background: none; color: #c0392b; border: 1px solid currentColor; }
+  .btn:disabled { opacity: .55; }
+  .btn.full { width: 100%; }
+
+  input, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+  label.field { display: block; margin: 0 0 18px; }
+  label.field > span { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+
+  .search { margin-bottom: 14px; }
+  .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px; color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+  .card .t { font-weight: 600; font-size: 18px; }
+  .card .m { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .fab { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 999px; padding: 14px 22px; box-shadow: 0 4px 14px rgba(0,0,0,.2); z-index: 6; }
+  .foot { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+  .foot button { background: none; border: 0; color: var(--accent); font: inherit; padding: 6px; cursor: pointer; }
+
+  .importbox { background: var(--soft); border-radius: var(--radius); padding: 14px; margin-bottom: 20px; }
+  .importbox .row { margin-top: 10px; }
+  .status { font-size: 14px; margin-top: 8px; }
+  .status.err { color: #c0392b; }
+  .status.good { color: var(--ok); }
+  .banner { background: var(--soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 15px; }
