@@ -1,0 +1,18 @@
+# Keeps the Family Recipes database awake.
+# Supabase pauses free projects after a quiet week, so this checks in every 3 days.
+name: Keep recipes awake
+
+on:
+  schedule:
+    - cron: "17 14 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello to the recipe database
+        run: |
+          curl -fsS -X POST "https://umlhppbviurxugvkvnsb.supabase.co/rest/v1/rpc/keepalive" \
+            -H "apikey: sb_publishable_mOaiP39Odmea9DaEhRKg7A_kwhC4rJE" \
+            -H "Content-Type: application/json" -d "{}"
