@@ -10,7 +10,11 @@ function renderLogin() {
       <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn full">Sign in</button>
       <p class="status err" id="err"></p>
+      <button type="button" class="linkbtn" id="forgot" style="display:block;margin:10px auto 0">Forgot your password?</button>
     </form></div>`;
+  $("#forgot").addEventListener("click", () => forgotPassword($("#f").email.value.trim(), (t, good) => {
+    $("#err").className = good ? "status good" : "status err"; $("#err").textContent = t;
+  }));
   $("#f").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, btn = f.querySelector("button");
@@ -87,6 +91,8 @@ function renderSettings() {
         </form>
       </section>
 
+      ${backupHtml()}
+
       <section class="card set">
         <p class="meta">Signed in as <b>${esc(state.me?.display_name)}</b>${email ? ` (${esc(email)})` : ""}</p>
         <button type="button" class="btn danger full" id="out">Sign out</button>
@@ -139,6 +145,8 @@ function renderSettings() {
     } catch { bad("Couldn't change your password. Check your connection and try again."); }
     finally { btn.disabled = false; }
   });
+
+  setupBackup();
 
   $("#out").addEventListener("click", async () => {
     if (!(await ask("Sign out of Family Recipes on this phone?", "Sign out"))) return;
