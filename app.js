@@ -180,6 +180,7 @@ function go(h, replace = false) {
 window.addEventListener("hashchange", route);
 
 function route() {
+  if (state.recovery) return renderNewPassword();
   const parts = (location.hash.slice(1) || "/").split("/").filter(Boolean);
   const next = !state.session ? "login" : !state.me ? "name"
     : parts[0] === "settings" ? "settings"
