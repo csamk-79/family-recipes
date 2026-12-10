@@ -6,27 +6,23 @@ async function importFromLink(f) {
   if (!m) { st.className = "status err"; st.textContent = "Paste a full web address first (starting with https://)."; return; }
   f.source_url.value = m[0];
   if (!navigator.onLine) { st.className = "status err"; st.textContent = "You're offline — connect to import."; return; }
-  btn.disabled = true; btn.textContent = "…"; st.className = "status"; st.textContent = "Reading the recipe…";
+  btn.disabled = true; btn.textContent = "…"; st.className = "status"; st.textContent = "Reading the recipe… (a fussy website can take up to a minute)";
   try {
     const { data, error } = await sb.functions.invoke("import-recipe", { body: { url: m[0] } });
     if (error) throw error;
-    if (data?.error) {
-      if (data.title && !f.title.value.trim()) f.title.value = data.title;
-      st.className = "status err"; st.textContent = data.error + " The link is still saved — you can type or paste the recipe below.";
+    let r = data?.recipe;
+    if (!r && data?.text) { // the backup reader sent the page as plain text — sort it out here
+      const p = parseRecipeText(data.text);
+      if (p.ingredients.length && p.steps.length) r = p;
+    }
+    if (!r) {
+      if (data?.title && !f.title.value.trim()) f.title.value = data.title;
+      st.className = "status err";
+      st.textContent = (data?.error || "Couldn't find a recipe on that page.") + " The link is saved — copy the recipe from the website and paste it below.";
+      showPaste(true);
       return;
     }
-    const r = data.recipe;
-    if ((f.ingredients.value.trim() || f.steps.value.trim()) &&
-        !(await ask("Replace what's already typed with the imported recipe?", "Replace", "Keep mine"))) { st.textContent = ""; return; }
-    if (r.title) f.title.value = r.title;
-    f.ingredients.value = listToLines(r.ingredients);
-    f.steps.value = listToLines(r.steps);
-    if (r.servings) f.servings.value = r.servings;
-    if (r.total_time) f.total_time.value = r.total_time;
-    f.image_url.value = r.image_url || "";
-    f.dispatchEvent(new Event("input"));
-    st.className = "status good";
-    st.textContent = `Imported ${r.ingredients.length} ingredients and ${r.steps.filter((s) => !isHeading(s)).length} steps. Check it over, then Save.`;
+    await fillRecipe(f, r, st, "imported");
   } catch {
     st.className = "status err"; st.textContent = "Couldn't reach the importer. Try again in a moment.";
   } finally { btn.disabled = false; btn.textContent = "Import"; }
