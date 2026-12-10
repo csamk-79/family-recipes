@@ -21,6 +21,7 @@ function renderEdit(r) {
         <b>From a website?</b> Paste the link and tap Import to fill in the recipe for you.
         <div class="row"><input name="source_url" type="url" inputmode="url" placeholder="https://…" style="flex:3"><button type="button" class="btn" id="imp" style="flex:1">Import</button></div>
         <div class="status" id="impStatus"></div>
+        ${pasteHtml()}
       </div>
 
       ${pickerHtml("card_photos", "📜 Original recipe card", "Have a handwritten card? Take a picture to keep the original — you can type it in below too, or not.")}
@@ -75,6 +76,7 @@ function renderEdit(r) {
   f.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { if (dirty()) store.set(draftKey, { values: read() }); }, 400); });
 
   $("#imp").addEventListener("click", () => importFromLink(f));
+  setupPaste(f);
   f.source_url.addEventListener("paste", () => setTimeout(() => {
     const m = f.source_url.value.match(/https?:\/\/\S+/);   // shared text often includes the title too
     if (m && m[0] !== f.source_url.value) f.source_url.value = m[0];
