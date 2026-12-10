@@ -53,7 +53,7 @@ function renderCook(r) {
       ${total ? `<div class="progress"><span id="pc">${doneCount} of ${total} done</span><div class="bar"><i id="pb" style="width:${(doneCount / total) * 100}%"></i></div></div>` : `${cardsOnly ? "" : `<p class="meta">No steps yet — tap Edit to add them.</p>`}`}
       <div id="steps">${steps.map((s, i) => isHeading(s)
         ? `<h3 class="sub">${esc(headingText(s))}</h3>`
-        : `<button class="step ${checks.has(i) ? "done" : ""}" data-i="${i}"><span class="num">${checks.has(i) ? "✓" : ++n}</span><span class="txt">${esc(s)}</span></button>`).join("")}</div>
+        : `<button class="step ${checks.has(i) ? "done" : ""}" data-i="${i}"><span class="num">${checks.has(i) ? "✓" : ++n}</span><span class="txt">${esc(s)}${stepTimers(s).map((secs) => ` <span class="tbtn" role="button" data-secs="${secs}">⏱ ${fmtDur(secs)}</span>`).join("")}</span></button>`).join("")}</div>
       <div class="alldone" id="alldone" ${total && doneCount === total ? "" : "hidden"}>All done — enjoy! 🎉
         <button class="btn madeBtn no-print" id="made2" style="display:flex;margin:10px auto 0"></button></div>
       ${total ? `<button class="btn ghost full" id="reset" style="margin-top:6px">Start over (uncheck all)</button>` : ""}
@@ -66,6 +66,12 @@ function renderCook(r) {
 
   $("#back").addEventListener("click", () => (history.length > 1 ? history.back() : go("#/", true)));
   $("#steps").addEventListener("click", (e) => {
+    const tb = e.target.closest(".tbtn");
+    if (tb) { // tapping a time starts a timer instead of checking off the step
+      const text = steps[+tb.closest(".step").dataset.i];
+      startTimer(+tb.dataset.secs, `${r.title} · ${text.length > 40 ? text.slice(0, 40) + "…" : text}`);
+      return;
+    }
     const b = e.target.closest(".step"); if (!b) return;
     const i = +b.dataset.i;
     checks.has(i) ? checks.delete(i) : checks.add(i);
