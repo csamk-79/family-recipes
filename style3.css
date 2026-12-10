@@ -1,0 +1,17 @@
+/* Family Recipes — kitchen timers */
+.tbtn { display: inline-block; margin: 4px 4px 0 0; padding: 2px 10px; border-radius: 999px; background: var(--soft);
+  color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.step.done .tbtn { opacity: .6; }
+.timers { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; flex-direction: column; gap: 8px; max-width: 696px; margin: 0 auto; }
+.timers[hidden] { display: none; }
+.timer { display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--bg); border-radius: 14px;
+  padding: 10px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.timer .tl { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.timer b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.timer button { border: 0; border-radius: 10px; background: rgba(255,255,255,.18); color: inherit; font: inherit; font-weight: 700;
+  min-width: 40px; height: 36px; cursor: pointer; }
+.timer.done { background: #c0392b; color: #fff; }
+@media print { .timers { display: none !important; } }
+/* messages pop up near the top so they don't cover timers */
+.toast { bottom: auto; top: calc(env(safe-area-inset-top) + 70px); }
