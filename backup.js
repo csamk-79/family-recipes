@@ -66,14 +66,3 @@ To restore: open the app, tap the gear (Settings), go to Backup, tap "Restore fr
   const blob = await zip.generateAsync({ type: "blob" });
   return { blob, count: state.recipes.length, photos: paths.length - missing, missing };
 }
-
-function recipesText() {
-  return state.recipes.map((r) => {
-    let n = 0;
-    return [
-      r.title.toUpperCase(),
-      `Added by ${nameOf(r.created_by)}`,
-      listOf(r.categories).length ? `Categories: ${listOf(r.categories).join(", ")}` : "",
-      [r.servings && `Serves: ${r.servings}`, r.total_time && `Time: ${r.total_time}`].filter(Boolean).join("   "),
-      r.source_url ? `From: ${r.source_url}` : "",
-      (r.ingredients || []).length ? "\nING
