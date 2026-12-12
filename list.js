@@ -4,6 +4,7 @@ const SEARCH_BY = [["all", "Everything"], ["name", "Recipe name"], ["ingredient"
 
 function renderList() {
   state.view = "list"; state.currentId = null;
+  syncCats();
   const used = CATEGORIES.filter(([c]) => state.recipes.some((r) => listOf(r.categories).includes(c)));
   if (state.cat && state.cat !== "fav" && !used.some(([c]) => c === state.cat)) state.cat = "";
   app.innerHTML = `
@@ -16,7 +17,7 @@ function renderList() {
       <div class="filters" id="cats">
         <button data-c="" class="${!state.cat ? "on" : ""}">All</button>
         <button data-c="fav" class="${state.cat === "fav" ? "on" : ""}">❤️ Family favorites</button>
-        ${used.map(([c, i]) => `<button data-c="${c}" class="${state.cat === c ? "on" : ""}">${i} ${c}</button>`).join("")}
+        ${used.map(([c, i]) => `<button data-c="${esc(c)}" class="${state.cat === c ? "on" : ""}">${catLabel(c, i)}</button>`).join("")}
       </div>
       <div id="items"></div>
     </div>
