@@ -3,6 +3,7 @@
 /* ----- Edit mode ----- */
 function renderEdit(r) {
   state.view = "edit"; state.currentId = r?.id || null;
+  syncCats();
   const draftKey = "draft:" + (r?.id || "new");
   const base = {
     title: r?.title || "", source_url: r?.source_url || "", servings: r?.servings || "", total_time: r?.total_time || "",
@@ -33,7 +34,7 @@ function renderEdit(r) {
       </div>
       <div class="field">
         <span class="lbl">Categories <span style="font-weight:400;color:var(--muted)">(tap all that fit)</span></span>
-        <div class="filters wrapchips" id="catPick">${CATEGORIES.map(([c, i]) => `<button type="button" data-c="${c}">${i} ${c}</button>`).join("")}</div>
+        <div class="filters wrapchips" id="catPick">${catChips()}</div>
         <input type="hidden" name="categories">
       </div>
       <label class="field"><span>Ingredients</span>
@@ -63,6 +64,7 @@ function renderEdit(r) {
     drawCats(); f.dispatchEvent(new Event("input"));
   });
   drawCats();
+  setupNewCat(f, drawCats);
   const redraw = [photoPicker(f, "card_photos", "card", added), photoPicker(f, "photos", "dish", added), drawCats];
 
   // Unsaved draft from before (app closed, offline, etc.)
@@ -143,12 +145,4 @@ function renderEdit(r) {
 
   $("#del")?.addEventListener("click", async () => {
     if (!(await ask(`Delete “${r.title}” for everyone? This can't be undone.`, "Delete", "Keep it"))) return;
-    const { error } = await sb.from("recipes").delete().eq("id", r.id);
-    if (error) { toast("Couldn't delete. Check your connection."); return; }
-    state.recipes = state.recipes.filter((x) => x.id !== r.id); saveCache();
-    removePhotos([...listOf(r.photos), ...listOf(r.card_photos), ...added]);
-    store.del(draftKey); store.del("checks:" + r.id);
-    toast("Recipe deleted");
-    go("#/", true);
-  });
-}
+    const { error } = await sb.from("recipes").delete().e
