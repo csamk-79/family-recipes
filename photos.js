@@ -78,6 +78,7 @@ function photoPicker(f, name, kind, added) {
   function draw() {
     thumbs.innerHTML = get().map((p) => `<div class="thumb"><img data-path="${esc(p)}" alt=""><button type="button" data-rm="${esc(p)}" aria-label="Remove">×</button></div>`).join("");
     showPhotos(thumbs);
+    if (kind === "card") cardButton(f, box);
   }
   thumbs.addEventListener("click", async (e) => {
     const p = e.target.closest("[data-rm]")?.dataset.rm; if (!p) return;
@@ -94,6 +95,7 @@ function photoPicker(f, name, kind, added) {
       catch { note.className = "status err"; note.textContent = "That picture didn't upload. Check your connection and try again."; return; }
     }
     note.textContent = "";
+    if (kind === "card") readCard(f, box); // fill in the recipe from the card automatically
   });
   draw();
   return draw;
