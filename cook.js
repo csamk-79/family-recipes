@@ -33,10 +33,11 @@ function renderCook(r) {
       <h1 style="margin:0 0 4px;font-size:26px">${esc(r.title)}</h1>
       <p class="meta">Added by ${esc(nameOf(r.created_by))}</p>
       ${listOf(r.categories).length ? `<div class="badges" style="margin:-4px 0 12px">${listOf(r.categories).map((c) => `<span>${catIcon(c)} ${esc(c)}</span>`).join("")}</div>` : ""}
-      <div class="actions no-print">
+      <div class="actions no-print" style="display:grid;grid-template-columns:1fr 1fr">
         <button class="btn ghost" id="fav"></button>
         <button class="btn ghost madeBtn" id="made"></button>
         <button class="btn ghost" id="print" aria-label="Print">🖨 Print</button>
+        <button class="btn ghost" id="share" aria-label="Share">📤 Share</button>
       </div>
       <div class="social" id="social"></div>
       <div class="chips">
@@ -88,6 +89,7 @@ function renderCook(r) {
   $("#fav").addEventListener("click", () => toggleFav(r));
   document.querySelectorAll(".madeBtn").forEach((b) => b.addEventListener("click", () => markMade(r)));
   $("#print").addEventListener("click", () => window.print());
+  $("#share").addEventListener("click", () => shareRecipe(r));
   updateSocial(r);
   $("#reset")?.addEventListener("click", () => { saveChecks(r, new Set()); renderCook(r); });
 
@@ -119,13 +121,4 @@ function renderCook(r) {
   showPhotos(app);
   $("#awake").addEventListener("change", (e) => { store.set("keepAwake", e.target.checked); keepAwake(e.target.checked); });
   keepAwake(awake);
-}
-
-function renderIngredients(list, factor = 1) {
-  let html = "", open = false;
-  for (const s of list) {
-    if (isHeading(s)) { if (open) html += "</ul>"; html += `<h3 class="sub">${esc(headingText(s))}</h3>`; open = false; }
-    else { if (!open) { html += `<ul class="ing">`; open = true; } html += `<li>${scaleLine(s, factor)}</li>`; }
-  }
-  return html + (open ? "</ul>" : "");
 }
