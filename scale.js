@@ -46,6 +46,16 @@ function scaleLine(line, factor) {
   return `<b class="qty">${esc(out)}</b>${esc(line.slice(m[0].length))}`;
 }
 
+// The ingredient list on the recipe page (lines starting with # are headings)
+function renderIngredients(list, factor = 1) {
+  let html = "", open = false;
+  for (const s of list) {
+    if (isHeading(s)) { if (open) html += "</ul>"; html += `<h3 class="sub">${esc(headingText(s))}</h3>`; open = false; }
+    else { if (!open) { html += `<ul class="ing">`; open = true; } html += `<li>${scaleLine(s, factor)}</li>`; }
+  }
+  return html + (open ? "</ul>" : "");
+}
+
 let wakeLock = null;
 async function keepAwake(on) {
   try {
