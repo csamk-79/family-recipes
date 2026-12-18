@@ -40,7 +40,7 @@ function renderCook(r) {
       </div>
       <div class="social" id="social"></div>
       <div class="chips">
-        ${ings.length ? `<span class="chip scaler">🍽 <button id="sDown" aria-label="Fewer">−</button><input id="sVal" inputmode="decimal" value="${fmtNum(want)}"><button id="sUp" aria-label="More">+</button> ${base ? "servings" : "× batch"}</span>` : r.servings ? `<span class="chip">🍽 ${esc(r.servings)}</span>` : ""}
+        ${ings.length ? `<span class="chip scaler">🍽 <button id="sDown" aria-label="Fewer">−</button><input id="sVal" inputmode="decimal" value="${fmtNum(want)}"><button id="sUp" aria-label="More">+</button> ${base ? esc(servingsUnit(r.servings)) : "× batch"}</span>` : r.servings ? `<span class="chip">🍽 ${esc(r.servings)}</span>` : ""}
         ${r.total_time ? `<span class="chip">⏱ ${esc(r.total_time)}</span>` : ""}
       </div>
       <p class="meta" id="sNote"></p>
