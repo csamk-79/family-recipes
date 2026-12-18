@@ -18,6 +18,12 @@ function firstNumber(text) {
   const v = m ? parseNum(m[0]) : NaN;
   return v > 0 ? v : 0;
 }
+// What's being counted: "6 16oz bottles" → "16oz bottles", "Makes 24 cookies" → "cookies", "Serves 6" → "servings"
+function servingsUnit(text) {
+  const t = String(text || ""), m = t.match(new RegExp(`${NUM}(?:\\s*(?:-|–|\\bto\\b)\\s*${NUM})?`));
+  const rest = m ? t.slice(m.index + m[0].length).replace(/^[\s:,.\-–]+/, "").trim() : "";
+  return rest.slice(0, 30) || "servings";
+}
 function fmtNum(v) {
   if (v >= 10) return String(Math.round(v * 2) / 2).replace(".5", "½");
   const whole = Math.floor(v + 1e-9), rest = v - whole;
