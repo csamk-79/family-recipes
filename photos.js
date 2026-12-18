@@ -52,7 +52,27 @@ async function toJpeg(file, maxSide, quality) {
   } catch { return file; }
 }
 
+// Some phones (like Samsung's "high efficiency" camera setting) save HEIC pictures, which Chrome can't show.
+// Those get turned into normal JPEGs before uploading. The converter only downloads when it's needed.
+const isHeic = (file) => /hei[cf]/i.test(file.type || "") || /\.hei[cf]$/i.test(file.name || "");
+let heicLib = null;
+async function fromHeic(file) {
+  heicLib = heicLib || new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    s.onload = () => (window.heic2any ? ok(window.heic2any) : bad(new Error("heic")));
+    s.onerror = () => { heicLib = null; bad(new Error("heic")); };
+    document.head.appendChild(s);
+  });
+  const convert = await heicLib;
+  const out = await convert({ blob: file, toType: "image/jpeg", quality: 0.92 });
+  return Array.isArray(out) ? out[0] : out;
+}
+
 async function uploadPhoto(file, kind) {
+  if (isHeic(file)) {
+    try { file = await fromHeic(file); } catch { throw new Error("heic"); }
+  }
   let blob = file;
   if (kind === "dish") blob = await toJpeg(file, 1600, 0.85);
   // Recipe cards keep the original picture; only odd formats (like iPhone HEIC) are converted so every phone can open them
@@ -91,8 +111,15 @@ function photoPicker(f, name, kind, added) {
     const note = box.querySelector(".status");
     for (let i = 0; i < files.length; i++) {
       note.className = "status"; note.textContent = `Uploading ${files.length > 1 ? `${i + 1} of ${files.length}` : ""}…`;
+      if (isHeic(files[i])) note.textContent = "Converting the picture so every phone can show it…";
       try { const p = await uploadPhoto(files[i], kind); added.push(p); set([...get(), p]); }
-      catch { note.className = "status err"; note.textContent = "That picture didn't upload. Check your connection and try again."; return; }
+      catch (err) {
+        note.className = "status err";
+        note.textContent = err?.message === "heic"
+          ? "Couldn't convert that picture (it's a HEIC photo). Try again, or take it with the camera set to save JPEG pictures."
+          : "That picture didn't upload. Check your connection and try again.";
+        return;
+      }
     }
     note.textContent = "";
     if (kind === "card") readCard(f, box); // fill in the recipe from the card automatically
